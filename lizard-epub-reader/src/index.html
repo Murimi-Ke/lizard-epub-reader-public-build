@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e8ede4" />
+    <title>Lizard</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+<!-- Launch splash: pure HTML/CSS so it shows before any script runs; main.js fades it out
+     once the library has loaded (src/main.js, hideSplash). -->
+<div id="splash" aria-hidden="true">
+  <span class="splash-leaf"></span>
+  <span class="splash-name">Lizard</span>
+</div>
+
+<a class="skip-link" href="#reader-area">Skip to book text</a>
+<h1 class="visually-hidden">Lizard</h1>
+
+<div id="app-container">
+  <div id="toolbar">
+    <!-- Icon buttons grouped by task (names live in aria-label + title).
+         Reading-only buttons hide while the library is showing. -->
+    <div class="toolbar-group">
+      <button id="library-toggle-btn" class="tool-btn" aria-label="Library" title="Library"><span class="brand-leaf" aria-hidden="true"></span></button>
+    </div>
+    <span class="toolbar-divider reading-only" aria-hidden="true"></span>
+    <div class="toolbar-group reading-only">
+      <button id="menu-toggle-btn" class="tool-btn" data-tab="tab-toc" aria-label="Contents" title="Contents" aria-expanded="false" aria-controls="unified-sidebar"><span class="icon" data-icon="contents" aria-hidden="true"></span></button>
+      <button id="notes-toggle-btn" class="tool-btn" data-tab="tab-highlights" aria-label="Notes &amp; highlights" title="Notes &amp; highlights" aria-expanded="false" aria-controls="unified-sidebar"><span class="icon" data-icon="note" aria-hidden="true"></span></button>
+      <button id="bookmark-toggle-btn" class="tool-btn" aria-label="Bookmark this chapter" title="Bookmark this chapter" aria-pressed="false"><span class="icon" data-icon="bookmark" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- Current chapter (while reading); opens Contents. Pages turn by slider, arrow keys, swipe or edge taps. -->
+    <button id="chapter-title" class="chapter-title" hidden>
+      <span class="chapter-title-text"></span>
+    </button>
+
+    <div class="toolbar-group reading-only">
+      <button id="search-toggle-btn" class="tool-btn" aria-label="Search this book (Ctrl+F)" title="Search this book (Ctrl+F)" aria-expanded="false" aria-controls="search-sidebar"><span class="icon" data-icon="search" aria-hidden="true"></span></button>
+    </div>
+    <span class="toolbar-divider reading-only" aria-hidden="true"></span>
+    <div class="toolbar-group">
+      <button id="literature-toggle-btn" class="tool-btn reading-only" aria-label="Text &amp; spacing" title="Text &amp; spacing" aria-expanded="false" aria-controls="literature-sidebar"><span class="icon" data-icon="text" aria-hidden="true"></span></button>
+      <button id="layout-toggle-btn" class="tool-btn reading-only" aria-label="Page &amp; layout" title="Page &amp; layout" aria-expanded="false" aria-controls="layout-sidebar"><span class="icon" data-icon="layout" aria-hidden="true"></span></button>
+      <button id="settings-toggle-btn" class="tool-btn" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-sidebar"><span class="icon" data-icon="settings" aria-hidden="true"></span></button>
+      <button id="help-toggle-btn" class="tool-btn" aria-label="Help &amp; shortcuts (F1)" title="Help &amp; shortcuts (F1)" aria-haspopup="dialog"><span class="icon" data-icon="help" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- Phones only (CSS): the tools above collapse into this menu while reading.
+         Each item clicks the matching toolbar button, so their handlers are reused. -->
+    <div class="more-wrap reading-only">
+      <button id="more-toggle-btn" class="tool-btn" aria-label="More tools" title="More tools" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu"><span class="icon" data-icon="more" aria-hidden="true"></span></button>
+      <div id="more-menu" class="more-menu" role="menu" aria-labelledby="more-toggle-btn" hidden>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="menu-toggle-btn"><span class="icon" data-icon="contents" aria-hidden="true"></span>Contents</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="notes-toggle-btn"><span class="icon" data-icon="note" aria-hidden="true"></span>Notes &amp; highlights</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="complete-book-btn"><span class="icon" data-icon="book-check" aria-hidden="true"></span><span class="complete-book-label">Mark as completed</span></button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="search-toggle-btn"><span class="icon" data-icon="search" aria-hidden="true"></span>Search this book</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="literature-toggle-btn"><span class="icon" data-icon="text" aria-hidden="true"></span>Text &amp; spacing</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="layout-toggle-btn"><span class="icon" data-icon="layout" aria-hidden="true"></span>Page &amp; layout</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="settings-toggle-btn"><span class="icon" data-icon="settings" aria-hidden="true"></span>Settings</button>
+        <button class="more-item" role="menuitem" tabindex="-1" data-target="help-toggle-btn"><span class="icon" data-icon="help" aria-hidden="true"></span>Help &amp; shortcuts</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main-layout">
+    <div id="leaf-backdrop" aria-hidden="true"></div>
+    <!-- Literature Settings Sidebar -->
+    <aside id="literature-sidebar" class="sidebar sidebar-hidden" aria-labelledby="text-sidebar-title">
+      <h2 class="sidebar-title" id="text-sidebar-title">Text</h2>
+
+      <section class="settings-group" aria-labelledby="grp-typeface">
+        <h3 id="grp-typeface"><span class="icon" data-icon="text" aria-hidden="true"></span>Typeface</h3>
+        <div class="lit-control-group">
+          <label for="font-family-selector">Font</label>
+          <select id="font-family-selector" data-preview="font">
+            <optgroup label="Serif">
+              <option value="original">Literata (default)</option>
+              <option value="'Merriweather Variable', serif">Merriweather</option>
+              <option value="'Lora Variable', serif">Lora</option>
+              <option value="'Source Serif 4 Variable', serif">Source Serif 4</option>
+              <option value="'EB Garamond Variable', serif">EB Garamond</option>
+              <option value="'Crimson Pro Variable', serif">Crimson Pro</option>
+            </optgroup>
+            <optgroup label="Sans-serif">
+              <option value="'Open Sans Variable', sans-serif">Open Sans</option>
+              <option value="'Inter Variable', sans-serif">Inter</option>
+              <option value="'Nunito Variable', sans-serif">Nunito</option>
+            </optgroup>
+            <optgroup label="Easy reading">
+              <option value="'Atkinson Hyperlegible Next Variable', sans-serif">Atkinson Hyperlegible</option>
+              <option value="'Lexend Variable', sans-serif">Lexend</option>
+              <option value="'OpenDyslexic', sans-serif">OpenDyslexic</option>
+            </optgroup>
+            <optgroup label="Calligraphy &amp; handwriting" data-note="Best for short reads">
+              <option value="'Caveat Variable', cursive">Caveat</option>
+              <option value="'Kalam', cursive">Kalam</option>
+              <option value="'Dancing Script Variable', cursive">Dancing Script</option>
+            </optgroup>
+            <optgroup label="Monospace">
+              <option value="'Recursive Variable', monospace" data-variation='"MONO" 1, "CASL" 0'>Recursive Mono</option>
+              <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+            </optgroup>
+          </select>
+        </div>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-size">
+        <h3 id="grp-size"><span class="icon" data-icon="text-size" aria-hidden="true"></span>Size &amp; spacing</h3>
+        <div class="lit-control-group">
+          <span class="lit-label" id="font-size-label">Font size</span>
+          <div class="lit-button-row" role="group" aria-labelledby="font-size-label">
+            <button id="font-decrease" class="lit-btn icon-btn" aria-label="Decrease font size"><span class="icon" data-icon="minus" aria-hidden="true"></span></button>
+            <span id="font-size-display" aria-live="polite">Original</span>
+            <button id="font-increase" class="lit-btn icon-btn" aria-label="Increase font size"><span class="icon" data-icon="plus" aria-hidden="true"></span></button>
+          </div>
+        </div>
+
+        <div class="lit-control-group">
+          <label for="line-spacing-selector">Line spacing</label>
+          <select id="line-spacing-selector">
+            <option value="original">Original</option>
+            <option value="1.2">Tight (1.2)</option>
+            <option value="1.5">Normal (1.5)</option>
+            <option value="1.8">Relaxed (1.8)</option>
+            <option value="2.0">Loose (2.0)</option>
+          </select>
+        </div>
+
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-layout">
+        <h3 id="grp-layout"><span class="icon" data-icon="align-left" aria-hidden="true"></span>Layout</h3>
+        <div class="lit-control-group">
+          <label for="text-align-selector">Text alignment</label>
+          <select id="text-align-selector">
+            <option value="original">Original</option>
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+            <option value="justify">Justify</option>
+          </select>
+        </div>
+      </section>
+    </aside>
+
+      
+  <!-- NEW: Unified Hamburger Sidebar -->
+    <aside id="unified-sidebar" class="sidebar sidebar-hidden" aria-label="Contents and notes">
+      <div class="sidebar-quick-actions">
+        <button id="add-bookmark-btn"><span class="icon" data-icon="bookmark-plus" aria-hidden="true"></span>Add Bookmark</button>
+        <button id="add-journal-btn"><span class="icon" data-icon="note" aria-hidden="true"></span>Add Journal Entry</button>
+        <button id="stats-toggle-btn"><span class="icon" data-icon="chart" aria-hidden="true"></span>View Stats</button>
+        <button id="complete-book-btn"><span class="icon" data-icon="book-check" aria-hidden="true"></span><span class="complete-book-label">Mark as completed</span></button>
+      </div>
+      
+      <div class="sidebar-tabs" role="tablist" aria-label="Book navigation">
+        <button class="tab-btn active" role="tab" id="tab-toc" aria-selected="true" aria-controls="toc-list" data-target="toc-list">Contents</button>
+        <button class="tab-btn" role="tab" id="tab-bookmarks" aria-selected="false" aria-controls="bookmarks-list" tabindex="-1" data-target="bookmarks-list">Bookmarks</button>
+        <button class="tab-btn" role="tab" id="tab-highlights" aria-selected="false" aria-controls="highlights-list" tabindex="-1" data-target="highlights-list">Highlights</button>
+        <button class="tab-btn" role="tab" id="tab-journal" aria-selected="false" aria-controls="journal-list" tabindex="-1" data-target="journal-list">Notes</button>
+      </div>
+      
+      <div class="tab-content-area">
+        <ul id="toc-list" class="tab-pane active" role="tabpanel" aria-labelledby="tab-toc"><li class="empty-note">Open a book to see its contents.</li></ul>
+        <ul id="bookmarks-list" class="tab-pane" role="tabpanel" aria-labelledby="tab-bookmarks"><li class="empty-note">Open a book to see its bookmarks.</li></ul>
+        <ul id="highlights-list" class="tab-pane" role="tabpanel" aria-labelledby="tab-highlights"><li class="empty-note">Open a book to see its highlights.</li></ul>
+        <div id="journal-list" class="tab-pane" role="tabpanel" aria-labelledby="tab-journal"><p class="empty-note">Open a book to see its notes.</p></div>
+      </div>
+    </aside>
+
+    <!-- Page & layout -->
+    <aside id="layout-sidebar" class="sidebar sidebar-hidden" aria-labelledby="layout-sidebar-title">
+      <h2 class="sidebar-title" id="layout-sidebar-title">Page &amp; layout</h2>
+
+      <section class="settings-group" aria-labelledby="grp-page-view">
+        <h3 id="grp-page-view"><span class="icon" data-icon="layout" aria-hidden="true"></span>Page view</h3>
+        <div class="segmented" role="radiogroup" aria-labelledby="grp-page-view">
+          <label><input type="radio" name="page-view" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="page-view" value="single"><span>One page</span></label>
+          <label><input type="radio" name="page-view" value="spread"><span>Two pages</span></label>
+        </div>
+        <p class="settings-help">Auto shows two pages side by side when the window is wide enough.</p>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-margins">
+        <h3 id="grp-margins"><span class="icon" data-icon="margins" aria-hidden="true"></span>Margins</h3>
+        <div class="lit-control-group">
+          <span class="lit-label" id="margin-label">Side margins</span>
+          <div class="lit-button-row" role="group" aria-labelledby="margin-label">
+            <button id="margin-decrease" class="lit-btn icon-btn" aria-label="Decrease side margins"><span class="icon" data-icon="minus" aria-hidden="true"></span></button>
+            <span id="margin-display" aria-live="polite">5%</span>
+            <button id="margin-increase" class="lit-btn icon-btn" aria-label="Increase side margins"><span class="icon" data-icon="plus" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="lit-control-group">
+          <span class="lit-label" id="vmargin-label">Top &amp; bottom margins</span>
+          <div class="lit-button-row" role="group" aria-labelledby="vmargin-label">
+            <button id="vmargin-decrease" class="lit-btn icon-btn" aria-label="Decrease top and bottom margins"><span class="icon" data-icon="minus" aria-hidden="true"></span></button>
+            <span id="vmargin-display" aria-live="polite">40px</span>
+            <button id="vmargin-increase" class="lit-btn icon-btn" aria-label="Increase top and bottom margins"><span class="icon" data-icon="plus" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- In-book search -->
+    <aside id="search-sidebar" class="sidebar sidebar-right sidebar-hidden" aria-labelledby="search-sidebar-title">
+      <h2 class="sidebar-title" id="search-sidebar-title">Search this book</h2>
+      <form id="book-search-form" class="book-search" role="search">
+        <span class="icon" data-icon="search" aria-hidden="true"></span>
+        <input type="search" id="book-search-input" placeholder="Find a word or phrase…" aria-label="Search this book" autocomplete="off" spellcheck="false">
+      </form>
+      <p id="book-search-status" class="settings-help" role="status" aria-live="polite"></p>
+      <ul id="book-search-results" class="search-results"></ul>
+    </aside>
+
+    <!-- Settings Sidebar -->
+    <aside id="settings-sidebar" class="sidebar sidebar-hidden" aria-labelledby="settings-sidebar-title">
+      <h2 class="sidebar-title" id="settings-sidebar-title">Settings</h2>
+
+      <section class="settings-group" aria-labelledby="grp-appearance">
+        <h3 id="grp-appearance"><span class="icon" data-icon="palette" aria-hidden="true"></span>Appearance</h3>
+        <div id="theme-list"></div>
+        <button id="new-theme-btn" class="lit-btn"><span class="icon" data-icon="plus" aria-hidden="true"></span>Create theme</button>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-reading">
+        <h3 id="grp-reading"><span class="icon" data-icon="book" aria-hidden="true"></span>Reading</h3>
+        <label class="toggle-row">
+          <span>Tap the left or right edge to turn pages</span>
+          <input id="tap-to-turn-toggle" class="switch" type="checkbox" role="switch" checked />
+        </label>
+        <!-- Android only: shown when the native bridge is present -->
+        <label class="toggle-row android-only" hidden>
+          <span>Volume buttons turn pages</span>
+          <input id="volume-keys-toggle" class="switch" type="checkbox" role="switch" checked />
+        </label>
+        <label class="toggle-row android-only" hidden>
+          <span>Swap volume buttons <small class="settings-help">(Volume down for next page)</small></span>
+          <input id="volume-swap-toggle" class="switch" type="checkbox" role="switch" />
+        </label>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-dictionary">
+        <h3 id="grp-dictionary"><span class="icon" data-icon="define" aria-hidden="true"></span>Dictionary</h3>
+        <p class="settings-help">Built in: modern meanings (Open English WordNet) and Webster's 1913. For far more words, add a dictionary pack file such as English Wiktionary.</p>
+        <p id="dict-pack-status" class="settings-help" aria-live="polite">No dictionary pack added.</p>
+        <label class="toggle-row" id="dict-pack-use-row" hidden>
+          <span>Look words up in the pack first</span>
+          <input id="dict-pack-toggle" class="switch" type="checkbox" role="switch" checked />
+        </label>
+        <div class="backup-actions">
+          <button id="dict-pack-add-btn" class="lit-btn"><span class="icon" data-icon="plus" aria-hidden="true"></span>Add dictionary pack…</button>
+          <button id="dict-pack-remove-btn" class="lit-btn" hidden><span class="icon" data-icon="trash" aria-hidden="true"></span>Remove pack</button>
+        </div>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-data">
+        <h3 id="grp-data"><span class="icon" data-icon="database" aria-hidden="true"></span>Your data</h3>
+        <p class="settings-help">Backups include your library, books, highlights, notes, bookmarks and settings.</p>
+        <div class="backup-actions">
+          <button id="export-backup-btn" class="primary-btn"><span class="icon" data-icon="archive-up" aria-hidden="true"></span>Create backup</button>
+          <button id="import-backup-btn" class="lit-btn"><span class="icon" data-icon="archive-down" aria-hidden="true"></span>Restore backup</button>
+        </div>
+      </section>
+
+      <section class="settings-group" aria-labelledby="grp-help">
+        <h3 id="grp-help"><span class="icon" data-icon="help" aria-hidden="true"></span>Help</h3>
+        <button id="settings-help-btn" class="lit-btn"><span class="icon" data-icon="help" aria-hidden="true"></span>Help &amp; shortcuts</button>
+      </section>
+    </aside>
+
+    <!-- Click-away layer behind open sidebars; blurs the page for Contents & Notes -->
+    <div id="sidebar-scrim"></div>
+
+    <!-- NEW: Library Gallery (Overlay on top of Reader) -->
+    <section id="library-view" aria-labelledby="library-title" style="display: flex;">
+      <div class="library-header">
+        <h2 id="library-title">My Library</h2>
+        <!-- NEW: Search input bar for filtering books -->
+        <input type="search" id="library-search-input" name="library-search" aria-label="Search library" placeholder="Search title or author…" autocomplete="off" spellcheck="false" />
+        <button id="open-book-btn" class="primary-btn"><span class="icon" data-icon="book-plus" aria-hidden="true"></span>Add New Book</button>
+      </div>
+      <div id="library-grid"></div>
+    </section>
+    
+    <!-- Reading Area -->
+    <!-- NEW: Wrapper to hold the reader and the fixed footer -->
+  <div id="reader-container" style="display: none;">
+    
+    <!-- Existing Reading Area -->
+    <!-- PDF books: page viewer (src/pdf-reader.js); shown instead of #reader-area -->
+    <div id="pdf-area" class="pdf-area" aria-label="PDF pages"></div>
+    <main id="reader-area" tabindex="-1" aria-label="Book text">
+      <div id="placeholder"><p>Open a book from your Library to start reading.</p></div>
+    </main>
+    
+    <!-- NEW: Footer Progress Slider -->
+    <div id="reader-footer" class="reader-footer">
+      <input type="range" id="page-slider" aria-label="Page in chapter" min="0" max="0" value="0" step="1">
+      <span id="page-counter">Page 1 of 1 · 100%</span>
+    </div>
+    
+  </div>
+  </div>
+</div>
+
+<!-- Help & shortcuts (content is built by help.js; everything is offline) -->
+  <div id="help-modal" class="modal-overlay help-overlay" style="display: none;">
+    <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <header class="help-header">
+        <h2 id="help-title">Help &amp; shortcuts</h2>
+        <div class="book-search help-filter">
+          <span class="icon" data-icon="search" aria-hidden="true"></span>
+          <input type="search" id="help-filter" placeholder="Filter help topics…" aria-label="Filter help topics" autocomplete="off" spellcheck="false">
+        </div>
+        <button type="button" class="close-modal-btn help-close" aria-label="Close help"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+      </header>
+      <div class="help-layout">
+        <nav class="help-toc" aria-label="Help topics"></nav>
+        <select id="help-toc-select" class="help-toc-select" aria-label="Jump to help topic"></select>
+        <div class="help-body" tabindex="0" aria-label="Help topics"></div>
+      </div>
+    </div>
+  </div>
+
+<!-- Reading Stats Modal -->
+  <!-- Android: shown before the file picker opens for the first time -->
+  <div id="file-consent-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content consent-content" role="dialog" aria-modal="true" aria-labelledby="file-consent-title" aria-describedby="file-consent-body">
+      <h2 id="file-consent-title">Add books from your device</h2>
+      <div id="file-consent-body">
+        <p>Lizard opens your phone's file picker so you can choose a book (EPUB, PDF, MOBI or AZW3).</p>
+        <ul>
+          <li>Lizard can read <strong>only the files you pick</strong>. It can't see your other files.</li>
+          <li>Each book you pick is copied into Lizard's private storage, so it keeps opening later.</li>
+          <li>Nothing leaves your device. Uninstalling Lizard deletes the copies and your notes.</li>
+        </ul>
+      </div>
+      <div class="consent-actions">
+        <button type="button" id="file-consent-cancel" class="lit-btn">Not now</button>
+        <button type="button" id="file-consent-ok" class="primary-btn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-of-book review (src/review.js) -->
+  <div id="review-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content review-content" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <button type="button" class="close-modal-btn" id="review-close" aria-label="Close review"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+      <p class="review-kicker" id="review-kicker" hidden></p>
+      <h2 id="review-title"></h2>
+      <p class="modal-subtitle" id="review-author"></p>
+
+      <div class="review-field">
+        <span class="review-label" id="review-rating-label">Your rating</span>
+        <div id="review-stars" aria-labelledby="review-rating-label"></div>
+      </div>
+      <div class="review-field">
+        <label class="review-label" for="review-genre">Genre</label>
+        <select id="review-genre"></select>
+      </div>
+      <div class="review-field">
+        <label class="review-label" for="review-tag-input">Tags</label>
+        <div class="tag-editor">
+          <ul class="tag-chips" id="review-tags" aria-label="Tags"></ul>
+          <input id="review-tag-input" type="text" list="review-tag-suggestions" maxlength="40" autocomplete="off" placeholder="Add a tag, press Enter" />
+          <datalist id="review-tag-suggestions"></datalist>
+        </div>
+      </div>
+      <div class="review-field">
+        <label class="review-label" for="review-comment">Your thoughts</label>
+        <textarea id="review-comment" rows="4" maxlength="5000" placeholder="What stayed with you?"></textarea>
+      </div>
+      <p class="review-updated" id="review-updated"></p>
+      <div class="review-actions">
+        <button type="button" id="review-delete" class="lit-btn review-delete" hidden>Delete review</button>
+        <span class="review-actions-end">
+          <button type="button" id="review-skip" class="lit-btn">Not now</button>
+          <button type="button" id="review-save" class="primary-btn">Save</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Library: book details bar (long-press on phones, right-click on desktop) -->
+  <div id="book-details" class="book-details anchored-popup" role="dialog" aria-modal="false" aria-labelledby="book-details-title" style="display: none;">
+    <div class="book-details-head">
+      <div>
+        <h3 id="book-details-title"></h3>
+        <p class="book-details-author" id="book-details-author"></p>
+      </div>
+      <button type="button" class="close-modal-btn" id="book-details-close" aria-label="Close details"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+    </div>
+    <p class="book-details-status" id="book-details-status"></p>
+    <div id="book-details-stars"></div>
+    <p class="book-details-genre" id="book-details-genre"></p>
+    <div class="tag-editor tag-editor--compact">
+      <ul class="tag-chips" id="book-details-tags" aria-label="Tags"></ul>
+      <input id="book-details-tag-input" type="text" list="review-tag-suggestions" maxlength="40" autocomplete="off" placeholder="Add tag" aria-label="Add a tag" />
+    </div>
+    <p class="book-details-comment" id="book-details-comment"></p>
+    <div class="book-details-actions">
+      <button type="button" class="primary-btn" id="book-details-open"><span class="icon" data-icon="book" aria-hidden="true"></span>Open</button>
+      <button type="button" class="lit-btn" id="book-details-review"><span class="icon" data-icon="star" aria-hidden="true"></span>Review</button>
+      <button type="button" class="lit-btn" id="book-details-complete"></button>
+      <button type="button" class="lit-btn book-details-remove" id="book-details-remove"><span class="icon" data-icon="trash" aria-hidden="true"></span>Remove from library</button>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <button type="button" class="close-modal-btn" id="close-stats-btn" aria-label="Close reading statistics"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+      <h2 id="stats-title">Reading Statistics</h2>
+      <p class="modal-subtitle">For this book</p>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p class="stat-value" id="stat-time">0m</p>
+          <p>Time Read</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-value" id="stat-pages">0</p>
+          <p>Pages Turned</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-value" id="stat-sessions">0</p>
+          <p>Sessions</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-value" id="stat-bookmarks">0</p>
+          <p>Bookmarks</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-value" id="stat-highlights">0</p>
+          <p>Highlights</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-value" id="stat-notes">0</p>
+          <p>Notes</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Theme Wizard (docked right so the app live-previews behind it) -->
+<div id="theme-modal" class="modal-overlay theme-dock" style="display: none;">
+  <div class="modal-content theme-wizard" role="dialog" aria-modal="true" aria-labelledby="theme-step-title">
+    <button type="button" class="close-modal-btn" id="theme-close-btn" aria-label="Cancel theme editing"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+    <h2 id="theme-step-title">Create Theme</h2>
+    <div class="wizard-dots" id="theme-dots" aria-hidden="true"></div>
+
+    <section class="wizard-step" data-step="0"><div id="bg-picker"></div></section>
+    <section class="wizard-step" data-step="1" hidden><div id="accent-picker"></div></section>
+    <section class="wizard-step" data-step="2" hidden>
+      <fieldset class="mode-options">
+        <legend class="visually-hidden">Color mode</legend>
+        <label><input type="radio" name="theme-mode" value="light" checked /> Light</label>
+        <label><input type="radio" name="theme-mode" value="dark" /> Dark</label>
+        <label><input type="radio" name="theme-mode" value="sepia" /> Sepia</label>
+      </fieldset>
+    </section>
+    <section class="wizard-step" data-step="3" hidden>
+      <input id="theme-name-input" name="theme-name" aria-label="Theme name" type="text" maxlength="30" placeholder="e.g. Midnight Ocean" autocomplete="off" />
+    </section>
+
+    <p id="theme-note" aria-live="polite"></p>
+
+    <div class="wizard-nav">
+      <button id="theme-back-btn" class="lit-btn">Back</button>
+      <button id="theme-next-btn" class="primary-btn">Next</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Floating Dictionary Popup -->
+  <div id="dictionary-popup" class="anchored-popup" role="dialog" aria-labelledby="dict-word" style="display: none;">
+    <div id="dict-header">
+      <strong id="dict-word"></strong>
+      <span id="dict-phonetic" aria-live="polite"></span>
+    </div>
+    <div id="dict-meaning" aria-live="polite"></div>
+    <div class="dict-actions">
+      <button type="button" class="sel-btn" data-action="highlight"><span class="icon" data-icon="highlight" aria-hidden="true"></span>Highlight</button>
+      <button type="button" class="sel-btn" data-action="copy"><span class="icon" data-icon="copy" aria-hidden="true"></span>Copy</button>
+    </div>
+  </div>
+  
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.lizard_epub_reader" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Customize your theme here. -->
+    </style>
+
+    <!-- Launch splash (androidx core-splashscreen): brand background + leaf, then the app theme -->
+    <style name="Theme.lizard_epub_reader.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#e8ede4</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_leaf</item>
+        <item name="postSplashScreenTheme">@style/Theme.lizard_epub_reader</item>
+    </style>
+</resources>

@@ -1,0 +1,12 @@
+package-lock.json
+package.json
+node_modules/
+
+# Backup Files
+MyLibraryBackup.lizardbak
+
+# EPUB Files
+*.epub
+# Windows download metadata
+*:Zone.Identifier
+*:sec.endpointdlp

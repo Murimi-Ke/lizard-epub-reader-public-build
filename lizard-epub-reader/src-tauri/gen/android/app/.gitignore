@@ -1,0 +1,7 @@
+/src/main/**/generated
+/src/main/jniLibs/**/*.so
+/src/main/assets/tauri.conf.json
+/tauri.build.gradle.kts
+/proguard-tauri.pro
+/tauri.properties# Copied from src-tauri/assets at build time (generated dictionary.sqlite, ~19 MB)
+/src/main/assets/assets/
